@@ -1,0 +1,89 @@
+# Manual de clase · Agente supervisor con tres subagentes
+
+## Propósito
+
+El taller continúa el trabajo con agentes de los talleres anteriores. Ahora la persona escribe una tarea en un chat; tres subagentes reciben exactamente la misma tarea y trabajan al mismo tiempo. Un supervisor evalúa las tres propuestas con una rúbrica, elige una y muestra la selección y la comparación en el chat.
+
+Al terminar, cada estudiante podrá:
+
+1. Describir el flujo entre chat, supervisor y subagentes.
+2. Explicar por qué los tres subagentes reciben la misma tarea.
+3. Reconocer qué significa ejecutar solicitudes en paralelo.
+4. Cambiar prompts y observar cómo cambia cada respuesta.
+5. Ajustar los criterios de evaluación y conversar sobre la decisión del supervisor.
+
+## Preparación del docente
+
+En Windows, inicia el sistema haciendo doble clic en Iniciar_Taller_4.bat. El script prepara el entorno, instala dependencias y configura el .env; solo pedirá la API key si no encuentra una en el taller o en la raíz del repositorio. Los pasos siguientes describen la preparación manual para el docente.
+
+1. Confirma que cada computadora tiene Python y Visual Studio Code.
+2. Abre la carpeta `taller_4_agente_supervisor`.
+3. Crea un entorno virtual, actívalo e instala `requirements.txt`, siguiendo el `README.md`.
+4. Configura la API key en el `.env` de esta carpeta. Si ya está en un `.env` de la raíz del repositorio, el programa lo puede usar sin duplicarla.
+5. Ejecuta `python agente_supervisor.py` y prueba una tarea antes de la clase.
+6. Prepara una segunda tarea para comparar resultados después de personalizar los prompts.
+
+Si PowerShell bloquea la activación, ejecuta `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force` en esa terminal y después `.\.venv\Scripts\Activate.ps1`. El permiso dura solo mientras esa terminal siga abierta.
+
+## Guion de 45 minutos
+
+| Minutos | Actividad | Guía para enseñar |
+|---|---|---|
+| 0–5 | Conectar con lo anterior | Pregunta qué aportaba cada agente del Taller 3. Presenta el nuevo paso: alguien compara y elige. |
+| 5–10 | Enviar una tarea | Abre el chat, usa una tarea de ejemplo y observa el resultado final. |
+| 10–18 | Identificar los tres subagentes | Lee sus nombres y prompts en `SUBAGENTES`. Confirma que los tres recibieron la misma tarea, aunque cada uno responde con un enfoque diferente. |
+| 18–25 | Observar el paralelismo | Mira los mensajes de la terminal. Los tres pueden terminar en distinto orden; el programa conserva las etiquetas A, B y C. |
+| 25–32 | Leer la evaluación | En el chat, identifica el ganador, los puntajes de 1 a 5 y el motivo. Compara las tres respuestas y discute si el resultado parece razonable. |
+| 32–40 | Personalizar | Cambia un prompt de subagente o un criterio de evaluación. Envía la misma tarea y compara qué cambió. |
+| 40–45 | Cierre | Cada estudiante explica qué prompt o criterio cambió y cómo afectó la selección. |
+
+## Paso a paso del programa
+
+### 1. El chat recibe una tarea
+
+La persona escribe una instrucción, por ejemplo: “Propón una actividad para que un grupo se conozca mejor”. El texto se convierte en la tarea compartida.
+
+### 2. Los subagentes responden en paralelo
+
+`ejecutar_subagentes` entrega la misma tarea a Creativo, Analítico y Práctico. Cada uno usa su prompt en `SUBAGENTES`. `ThreadPoolExecutor` coordina las tres solicitudes a la vez.
+
+### 3. El supervisor compara las propuestas
+
+`evaluar_respuestas` entrega al supervisor la tarea y las respuestas con etiquetas A, B y C. Aplica `CRITERIOS_EVALUACION`, devuelve un puntaje de 1 a 5 para cada propuesta, una etiqueta ganadora y un motivo breve.
+
+### 4. El chat muestra el resultado
+
+El programa relaciona la etiqueta ganadora con su nombre, muestra la propuesta elegida, los puntajes, el motivo y las respuestas comparadas.
+
+## Personalización para estudiantes
+
+En `agente_supervisor.py`, la sección **1. PERSONALIZA AQUÍ** contiene todos los campos editables:
+
+- Cambia `nombre` para identificar al subagente.
+- Cambia `prompt` para modificar su enfoque o estilo.
+- Cambia `CRITERIOS_EVALUACION` para definir qué significa una buena respuesta.
+- Cambia `PROMPT_DEL_SUPERVISOR` para explicar cómo comparar y desempatar.
+- Cambia `MODELO` si el docente solicita usar otro modelo disponible.
+
+Haz un cambio a la vez. Por ejemplo, conserva la tarea y la rúbrica, pero modifica el prompt de Práctico. Luego vuelve a enviarla y compara su respuesta con la ejecución anterior.
+
+## Preguntas para conversar
+
+- ¿Qué parte de la tarea fue idéntica para los tres subagentes?
+- ¿Qué cambió entre las propuestas y qué prompt lo explica?
+- ¿Qué criterios parecieron influir más en el resultado?
+- ¿La respuesta con mayor puntaje fue la mejor para la tarea? ¿Por qué?
+- ¿Qué cambiarías en la rúbrica para obtener otra selección?
+
+## Problemas comunes
+
+- **Falta `OPENAI_API_KEY`:** crea `.env` a partir de `.env.example` y coloca una API key válida.
+- **PowerShell bloquea `Activate.ps1`:** ejecuta en esa terminal `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force` y vuelve a activar el entorno.
+- **No encuentra `gradio`, `dotenv` u `openai`:** activa el entorno virtual de esta carpeta y ejecuta `python -m pip install -r requirements.txt`.
+- **Error de autenticación o acceso al modelo:** pide al docente revisar que la API key sea válida y tenga acceso al modelo configurado.
+- **Error de evaluación:** el programa solicita al supervisor una respuesta con esquema JSON estricto. Si la terminal indica que la evaluación quedó incompleta, vuelve a intentarlo; si el error continúa, revisa que el modelo esté disponible para la API key y conserva las claves `ganador`, `puntajes` y `motivo`.
+- **El supervisor elige otra propuesta al repetir:** las respuestas de los modelos pueden variar. Conversa sobre los criterios y vuelve a ejecutar.
+
+## Cuidado de la API key y los datos
+
+La API key se guarda en `.env`, nunca en el código. El proyecto excluye `.env` de Git. Usa tareas ficticias y no incluyas contraseñas ni información privada de estudiantes.
