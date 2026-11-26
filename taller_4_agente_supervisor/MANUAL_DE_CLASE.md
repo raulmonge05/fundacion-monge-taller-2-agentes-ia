@@ -14,12 +14,14 @@ Al terminar, cada estudiante podrá:
 
 ## Preparación del docente
 
-En Windows, inicia el sistema haciendo doble clic en Iniciar_Taller_4.bat. El script prepara el entorno, instala dependencias y configura el .env; solo pedirá la API key si no encuentra una en el taller o en la raíz del repositorio. Los pasos siguientes describen la preparación manual para el docente.
+En Windows, usa el iniciador independiente que distribuye el docente. Colócalo en la carpeta de trabajo y haz doble clic. Si el proyecto no existe allí, descarga la rama `main`; después prepara el entorno, instala dependencias y copia `OPENAI_API_KEY` al `.env` local sin solicitarla.
+
+Entrega a cada estudiante [INSTRUCCIONES_WINDOWS.md](INSTRUCCIONES_WINDOWS.md) o [INSTRUCCIONES_MAC.md](INSTRUCCIONES_MAC.md), según su computadora. La guía de Windows explica el inicio de un solo archivo y el respaldo manual.
 
 1. Confirma que cada computadora tiene Python y Visual Studio Code.
 2. Abre la carpeta `taller_4_agente_supervisor`.
 3. Crea un entorno virtual, actívalo e instala `requirements.txt`, siguiendo el `README.md`.
-4. Configura la API key en el `.env` de esta carpeta. Si ya está en un `.env` de la raíz del repositorio, el programa lo puede usar sin duplicarla.
+4. En Windows, confirma que `OPENAI_API_KEY` está configurada en el `.bat`; el iniciador la copia al `.env` local. En macOS, configura la clave en el `.env` siguiendo INSTRUCCIONES_MAC.md.
 5. Ejecuta `python agente_supervisor.py` y prueba una tarea antes de la clase.
 6. Prepara una segunda tarea para comparar resultados después de personalizar los prompts.
 
@@ -77,7 +79,7 @@ Haz un cambio a la vez. Por ejemplo, conserva la tarea y la rúbrica, pero modif
 
 ## Problemas comunes
 
-- **Falta `OPENAI_API_KEY`:** crea `.env` a partir de `.env.example` y coloca una API key válida.
+- **Falta `OPENAI_API_KEY` en Windows:** confirma la variable al inicio de `Iniciar_Taller_4.bat` y vuelve a ejecutar el iniciador para copiarla al `.env` local.
 - **PowerShell bloquea `Activate.ps1`:** ejecuta en esa terminal `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force` y vuelve a activar el entorno.
 - **No encuentra `gradio`, `dotenv` u `openai`:** activa el entorno virtual de esta carpeta y ejecuta `python -m pip install -r requirements.txt`.
 - **Error de autenticación o acceso al modelo:** pide al docente revisar que la API key sea válida y tenga acceso al modelo configurado.
@@ -86,4 +88,4 @@ Haz un cambio a la vez. Por ejemplo, conserva la tarea y la rúbrica, pero modif
 
 ## Cuidado de la API key y los datos
 
-La API key se guarda en `.env`, nunca en el código. El proyecto excluye `.env` de Git. Usa tareas ficticias y no incluyas contraseñas ni información privada de estudiantes.
+En Windows, la clave se incluye temporalmente como variable del `.bat` y se copia a `.env`; trata ese `.bat` como secreto y revoca la clave al terminar el laboratorio. `.env` está excluido de Git. Usa tareas ficticias y no incluyas contraseñas ni información privada de estudiantes.

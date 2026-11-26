@@ -1,92 +1,48 @@
 # Taller 4 · Agente supervisor y subagentes
 
-En este taller, una persona escribe una tarea en un chat. El programa envía esa misma tarea a tres subagentes en paralelo. Después, un supervisor compara las respuestas con una rúbrica, asigna puntajes y elige una. El chat muestra la respuesta elegida, la evaluación y las tres propuestas.
+En este taller, una persona escribe una tarea en un chat. El programa envía la misma tarea a tres subagentes en paralelo. Después, un supervisor evalúa las propuestas, puntúa cada una y muestra la elegida junto con el motivo y las otras respuestas.
 
-## Archivos
+## Requisitos
 
-- `agente_supervisor.py`: aplicación completa, organizada por secciones. Los prompts, criterios y nombres para personalizar están al inicio.
-- `MANUAL_DE_CLASE.md`: preparación y guía para facilitar una clase de 45 minutos.
-- `.env.example`: plantilla para la API key. Crea tu propio `.env`; no lo subas al repositorio.
-- `requirements.txt`: dependencias necesarias.
+- Python 3.10 o superior.
+- Conexión a Internet durante la primera instalación.
+- Una API key válida de OpenAI con acceso al modelo configurado.
 
-## Inicio rápido en Windows
+Cada mensaje del chat genera cuatro solicitudes a la API: tres respuestas de subagentes y una evaluación del supervisor. El uso puede generar cargos en el proyecto de API; sigue la indicación del docente sobre qué clave usar.
 
-Con Python 3.10 o superior instalado, haz doble clic en Iniciar_Taller_4.bat. La primera vez instala lo necesario y configura la API key; después abre el chat en el navegador.
+## Guías por sistema operativo
 
-## Preparación manual (macOS, Linux o docentes)
+- [Windows: iniciador de doble clic y método manual de respaldo](INSTRUCCIONES_WINDOWS.md)
+- [macOS: configuración de la API key y ejecución desde Terminal](INSTRUCCIONES_MAC.md)
+- [Manual de clase de 45 minutos](MANUAL_DE_CLASE.md)
 
-Abre esta carpeta en Visual Studio Code y crea un entorno virtual:
+## Inicio rápido
 
-```bash
-python -m venv .venv
-```
+### Windows
 
-Actívalo según tu sistema:
+Usa el iniciador independiente de Windows que distribuye el docente y guárdalo en la carpeta donde quieres tener el proyecto. Esta versión se entrega separada del repositorio. Al hacer doble clic, descarga `main` si no hay una copia local; después crea `.venv`, instala dependencias, copia `OPENAI_API_KEY` al `.env` y abre el chat. No solicita la clave por teclado.
 
-**macOS o Linux**
+Si el .bat falla, sigue el respaldo manual de INSTRUCCIONES_WINDOWS.md. El método manual toma la misma variable del `.bat` para crear el `.env` y no necesita activar el entorno de PowerShell.
 
-```bash
-source .venv/bin/activate
-```
+Para actualizar el código desde `main`, respalda tus personalizaciones y cambia el nombre de la carpeta descargada; el siguiente inicio descargará una copia nueva.
 
-**Windows PowerShell**
+### macOS
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
+Sigue INSTRUCCIONES_MAC.md. Incluye los comandos de Terminal y la forma de pegar la clave real en .env.
 
-Si PowerShell dice que la ejecución de scripts está deshabilitada, permite la activación solo en esa terminal y vuelve a activarlo:
+Cuando el programa esté abierto, el chat está en [http://127.0.0.1:7860](http://127.0.0.1:7860). Para detenerlo, vuelve a la ventana que lo inició y presiona Ctrl+C o ciérrala.
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-.\.venv\Scripts\Activate.ps1
-```
+## API key
 
-Instala las dependencias:
+Crea una clave en la [página de API keys de OpenAI](https://platform.openai.com/api-keys). OpenAI muestra el valor completo al crearla; si la pierdes, crea una nueva. Consulta las [instrucciones oficiales para administrar API keys](https://help.openai.com/en/articles/4936850-where-do-i-find-my-openai-api-key).
 
-```bash
-python -m pip install -r requirements.txt
-```
-
-Copia `.env.example` como `.env` y agrega una API key válida después de `OPENAI_API_KEY=`. En PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-En macOS o Linux:
-
-```bash
-cp .env.example .env
-```
-
-Si ya tienes un `.env` en la raíz del repositorio, el programa lo usa como alternativa cuando no existe uno dentro de esta carpeta.
-
-## Detalles del iniciador de Windows
-
-Si Python 3 ya está instalado, puedes iniciar el taller haciendo doble clic en Iniciar_Taller_4.bat. El archivo crea el entorno virtual si hace falta, instala las dependencias, prepara el .env y abre el chat en el navegador. Si no encuentra una API key en el .env del taller ni en el de la raíz, la pedirá de forma oculta y la guardará en el .env del taller.
-
-La primera ejecución necesita conexión a Internet para instalar las dependencias. Deja abierta la ventana negra mientras usas el chat; al cerrarla, el servidor se detiene. La API key se guarda como texto en .env, que Git excluye del repositorio.
-
-## Ejecutar
-
-Desde esta carpeta, con el entorno virtual activo:
-
-```bash
-python agente_supervisor.py
-```
-
-El chat se abre en [http://127.0.0.1:7860](http://127.0.0.1:7860). Escribe una tarea o selecciona uno de los ejemplos. La terminal muestra cuándo termina cada subagente y cuándo el supervisor hace su evaluación.
+En Windows, el docente configura la clave como variable dentro del `.bat`; el iniciador la copia al `.env` local. El `.bat` con la clave debe tratarse como secreto: no se debe subir a un repositorio público y hay que revocar la clave después del laboratorio. Git excluye `.env` del repositorio.
 
 ## Personalizar para la clase
 
-En `agente_supervisor.py`, modifica solo la sección **1. PERSONALIZA AQUÍ** para cambiar:
+En agente_supervisor.py, modifica solo la sección PERSONALIZA AQUÍ para cambiar:
 
-- `MODELO`: el modelo de OpenAI usado por los cuatro agentes.
-- `SUBAGENTES`: los nombres y prompts de los tres estilos.
-- `CRITERIOS_EVALUACION`: la rúbrica que usa el supervisor.
-- `PROMPT_DEL_SUPERVISOR`: las instrucciones para comparar y elegir.
-
-El mensaje que se envía por el chat es la tarea compartida por los tres subagentes. Cambia sus nombres y prompts, pero conserva las etiquetas A, B y C. El código valida que el supervisor devuelva puntajes de 1 a 5 y que el ganador tenga el puntaje más alto.
-
-Cada tarea genera cuatro solicitudes al modelo: tres propuestas en paralelo y una evaluación. Usa una API key autorizada y tareas de ejemplo; no compartas secretos ni datos privados.
+- MODELO: el modelo compartido por los tres subagentes y el supervisor.
+- SUBAGENTES: los nombres y prompts de los tres estilos. Conserva las etiquetas A, B y C.
+- CRITERIOS_EVALUACION: la rúbrica de selección.
+- PROMPT_DEL_SUPERVISOR: las instrucciones de evaluación.

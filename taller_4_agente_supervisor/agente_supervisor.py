@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 import gradio as gr
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 from openai import OpenAI
 
 
@@ -87,14 +87,18 @@ ESQUEMA_EVALUACION = {
 def crear_cliente():
     """Carga la API key del taller o de la raíz del repositorio y prepara OpenAI."""
     carpeta_taller = Path(__file__).resolve().parent
-    archivo_env_local = carpeta_taller / ".env"
-    archivo_env_raiz = carpeta_taller.parent / ".env"
-    archivo_env = (
-        archivo_env_local if archivo_env_local.is_file() else archivo_env_raiz
-    )
-    load_dotenv(archivo_env)
+    if not os.getenv("OPENAI_API_KEY", "").strip():
+        archivos_env = (
+            carpeta_taller / ".env",
+            carpeta_taller.parent / ".env",
+        )
+        for archivo_env in archivos_env:
+            clave_del_archivo = dotenv_values(archivo_env).get("OPENAI_API_KEY")
+            if clave_del_archivo and clave_del_archivo.strip():
+                load_dotenv(archivo_env, override=True)
+                break
 
-    if not os.getenv("OPENAI_API_KEY"):
+    if not os.getenv("OPENAI_API_KEY", "").strip():
         raise ValueError(
             "Falta OPENAI_API_KEY. Copia .env.example como .env y agrega tu API key."
         )
