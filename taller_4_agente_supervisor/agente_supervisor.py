@@ -697,11 +697,21 @@ def iniciar_chat():
                 "supervisor evaluará sus propuestas. La conversación recuerda los "
                 "últimos tres turnos de esta sesión; al limpiar el chat se borra."
             ),
+            # Gradio pide una lista por ejemplo al recibir entradas adicionales.
+            # None evita reemplazar la memoria actual de la sesión al elegirlo.
             examples=[
-                "Escribe un mensaje breve para invitar a cuidar un parque del barrio.",
-                "Explica qué es la inteligencia artificial con una comparación sencilla.",
-                "Propón una actividad para que un grupo se conozca mejor.",
+                [
+                    "Escribe un mensaje breve para invitar a cuidar un parque del barrio.",
+                    None,
+                ],
+                [
+                    "Explica qué es la inteligencia artificial con una comparación sencilla.",
+                    None,
+                ],
+                ["Propón una actividad para que un grupo se conozca mejor.", None],
             ],
+            # Al elegir un ejemplo, se llena el texto y el alumno decide cuándo enviarlo.
+            run_examples_on_click=False,
             # El estado viaja con la sesión y vuelve actualizado desde conversar().
             additional_inputs=[memoria_sesion],
             additional_outputs=[memoria_sesion],
