@@ -25,6 +25,8 @@ Entrega a cada estudiante [INSTRUCCIONES_WINDOWS.md](INSTRUCCIONES_WINDOWS.md) o
 5. Ejecuta `python agente_supervisor.py` y prueba una tarea antes de la clase.
 6. Prepara una segunda tarea para comparar resultados después de personalizar los prompts.
 
+Cada sesión conserva en memoria los últimos tres turnos: el chat general, cada subagente por separado y el supervisor. Los recuerdos desaparecen al limpiar el chat o recargar la página. Los cuatro procesos de IA pueden solicitar calculadora, conteo de palabras o consulta de hora local; si usan herramientas, habrá llamadas adicionales a la API.
+
 Si PowerShell bloquea la activación, ejecuta `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force` en esa terminal y después `.\.venv\Scripts\Activate.ps1`. El permiso dura solo mientras esa terminal siga abierta.
 
 ## Guion de 45 minutos
@@ -35,7 +37,7 @@ Si PowerShell bloquea la activación, ejecuta `Set-ExecutionPolicy -Scope Proces
 | 5–10 | Enviar una tarea | Abre el chat, usa una tarea de ejemplo y observa el resultado final. |
 | 10–18 | Identificar los tres subagentes | Lee sus nombres y prompts en `SUBAGENTES`. Confirma que los tres recibieron la misma tarea, aunque cada uno responde con un enfoque diferente. |
 | 18–25 | Observar el paralelismo | Mira los mensajes de la terminal. Los tres pueden terminar en distinto orden; el programa conserva las etiquetas A, B y C. |
-| 25–32 | Leer la evaluación | En el chat, identifica el ganador, los puntajes de 1 a 5 y el motivo. Compara las tres respuestas y discute si el resultado parece razonable. |
+| 25–32 | Leer evaluación y memoria | Identifica el ganador, los puntajes y el motivo. Envía una continuación como “hazlo más breve” y observa cómo usa el contexto anterior. |
 | 32–40 | Personalizar | Cambia un prompt de subagente o un criterio de evaluación. Envía la misma tarea y compara qué cambió. |
 | 40–45 | Cierre | Cada estudiante explica qué prompt o criterio cambió y cómo afectó la selección. |
 
@@ -57,15 +59,28 @@ La persona escribe una instrucción, por ejemplo: “Propón una actividad para 
 
 El programa relaciona la etiqueta ganadora con su nombre, muestra la propuesta elegida, los puntajes, el motivo y las respuestas comparadas.
 
+### 5. La memoria conecta los turnos
+
+`gr.State` guarda el estado de esta sesión en la aplicación. El chat general conserva la tarea y la respuesta elegida; cada subagente conserva sus propias tareas y propuestas; el supervisor conserva tareas, ganadores, puntajes y motivos. Cada lista se limita a los últimos tres turnos. Al limpiar el chat, `limpiar_memoria` reinicia esas listas. Una recarga también inicia una sesión vacía.
+
+Cuando llega una continuación, el programa entrega el contexto general y la memoria personal de cada subagente junto con la tarea nueva. El supervisor recibe el contexto general y sus evaluaciones previas, pero debe puntuar solo las respuestas actuales.
+
+### 6. Los agentes llaman herramientas cuando las necesitan
+
+`HERRAMIENTAS` describe las funciones disponibles y sus argumentos: `calculadora`, `contar_palabras` y `consultar_hora_local`. Los tres subagentes y el supervisor reciben esas definiciones. Si el modelo devuelve una llamada, `solicitar_con_herramientas` ejecuta la función local, devuelve el resultado a la API usando el mismo `call_id` y solicita la respuesta final. El programa no ejecuta comandos que el modelo invente; solo despacha las funciones registradas.
+
 ## Personalización para estudiantes
 
-En `agente_supervisor.py`, la sección **1. PERSONALIZA AQUÍ** contiene todos los campos editables:
+En `agente_supervisor.py`, comienza con la sección **1. PERSONALIZA AQUÍ** para cambiar:
 
 - Cambia `nombre` para identificar al subagente.
 - Cambia `prompt` para modificar su enfoque o estilo.
 - Cambia `CRITERIOS_EVALUACION` para definir qué significa una buena respuesta.
 - Cambia `PROMPT_DEL_SUPERVISOR` para explicar cómo comparar y desempatar.
 - Cambia `MODELO` si el docente solicita usar otro modelo disponible.
+- Cambia `TURNOS_DE_MEMORIA` para ajustar cuántos turnos conserva cada sesión.
+
+La sección **2. HERRAMIENTAS QUE LOS AGENTES PUEDEN SOLICITAR** describe el nombre y los argumentos de cada función. Las funciones de Python que ejecutan las herramientas están en `ejecutar_herramienta`.
 
 Haz un cambio a la vez. Por ejemplo, conserva la tarea y la rúbrica, pero modifica el prompt de Práctico. Luego vuelve a enviarla y compara su respuesta con la ejecución anterior.
 

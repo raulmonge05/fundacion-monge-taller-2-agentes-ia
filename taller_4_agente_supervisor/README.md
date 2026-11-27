@@ -8,7 +8,11 @@ En este taller, una persona escribe una tarea en un chat. El programa envía la 
 - Conexión a Internet durante la primera instalación.
 - Una API key válida de OpenAI con acceso al modelo configurado.
 
-Cada mensaje del chat genera cuatro solicitudes a la API: tres respuestas de subagentes y una evaluación del supervisor. El uso puede generar cargos en el proyecto de API; sigue la indicación del docente sobre qué clave usar.
+Cada tarea genera como mínimo cuatro solicitudes a la API: tres respuestas de subagentes y una evaluación del supervisor. Si un agente decide usar una herramienta, puede hacer llamadas adicionales; el programa limita cada proceso a dos rondas de herramientas. El uso puede generar cargos en el proyecto de API; sigue la indicación del docente sobre qué clave usar.
+
+El chat mantiene los últimos tres turnos en memoria temporal de esa sesión: el contexto general, los recuerdos de cada subagente y las evaluaciones previas del supervisor. La memoria se borra al limpiar el chat o recargar la página; no se guarda en archivos del proyecto.
+
+Los subagentes y el supervisor pueden solicitar tres herramientas locales: calculadora básica, conteo de palabras y consulta de fecha y hora local. El modelo decide cuándo necesita llamarlas; el programa ejecuta funciones concretas de Python.
 
 ## Guías por sistema operativo
 
@@ -40,9 +44,12 @@ En Windows, el docente configura la clave como variable dentro del `.bat`; el in
 
 ## Personalizar para la clase
 
-En agente_supervisor.py, modifica solo la sección PERSONALIZA AQUÍ para cambiar:
+En `agente_supervisor.py`, cambia lo siguiente para personalizar la clase:
 
 - MODELO: el modelo compartido por los tres subagentes y el supervisor.
 - SUBAGENTES: los nombres y prompts de los tres estilos. Conserva las etiquetas A, B y C.
 - CRITERIOS_EVALUACION: la rúbrica de selección.
 - PROMPT_DEL_SUPERVISOR: las instrucciones de evaluación.
+- TURNOS_DE_MEMORIA: cuántos turnos recientes conserva cada sesión.
+
+La sección **2. HERRAMIENTAS QUE LOS AGENTES PUEDEN SOLICITAR** define las funciones disponibles y sus argumentos. Las funciones locales que las ejecutan están en `ejecutar_herramienta`.
